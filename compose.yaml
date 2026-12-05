@@ -1,0 +1,79 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        VITE_ANALYTICS_ENABLED: "true"
+    restart: unless-stopped
+    init: true
+    environment:
+      COOLIFY_PROXY_CIDR: ${COOLIFY_PROXY_CIDR:?Informe a rede real do proxy Coolify}
+    expose:
+      - "8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      default: {}
+      backend:
+        ipv4_address: ${ESCALAEASY_PROXY_IP:-172.30.55.10}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: deploy/api.Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      Analytics__Enabled: "true"
+      Analytics__AdminToken: ${ANALYTICS_ADMIN_TOKEN:?Gere uma credencial aleatoria com pelo menos 32 caracteres}
+      Analytics__Directory: /var/lib/escalaeasy/analytics
+      Analytics__TrustCountryHeader: "false"
+      Protection__TrustedProxies__0: ${ESCALAEASY_PROXY_IP:-172.30.55.10}
+    volumes:
+      - analytics:/var/lib/escalaeasy/analytics
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    # Covers the API and both kinds of child worker; initial budget, not a capacity claim.
+    mem_limit: 2g
+    cpus: 1.5
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  analytics:
+
+networks:
+  default: {}
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${ESCALAEASY_SUBNET:-172.30.55.0/24}

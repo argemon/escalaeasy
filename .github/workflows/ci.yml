@@ -1,6 +1,31 @@
 name: Validate
 on: [push, pull_request]
 jobs:
+  deployment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ANALYTICS_ADMIN_TOKEN: ci-only-analytics-token-not-for-production-0123456789
+      COOLIFY_PROXY_CIDR: 127.0.0.1/32
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Validate and build production containers
+        run: |
+          docker compose -f compose.yaml -f deploy/compose-smoke.yaml config --quiet
+          docker compose -f compose.yaml -f deploy/compose-smoke.yaml build
+      - name: Start isolated deployment
+        run: docker compose -f compose.yaml -f deploy/compose-smoke.yaml up -d --wait --wait-timeout 120
+      - name: Verify Linux workers, reverse proxy and persistent analytics
+        run: node tools/deployment-smoke.cjs
+      - name: Show deployment logs on failure
+        if: failure()
+        run: docker compose -f compose.yaml -f deploy/compose-smoke.yaml logs --no-color
+      - name: Remove isolated deployment
+        if: always()
+        run: docker compose -f compose.yaml -f deploy/compose-smoke.yaml down --volumes
   frontend:
     runs-on: ubuntu-24.04
     defaults:
@@ -98,7 +123,7 @@ jobs:
           if-no-files-found: ignore
   backend:
     if: ${{ always() }}
-    needs: [domain-analysis, adapter, architecture-api, http-worker, parity-differential]
+    needs: [domain-analysis, adapter, architecture-api, http-worker, parity-differential, deployment]
     runs-on: ubuntu-24.04
     steps:
       - name: Backend validation gate
@@ -108,3 +133,4 @@ jobs:
           test "${{ needs['architecture-api'].result }}" = success
           test "${{ needs['http-worker'].result }}" = success
           test "${{ needs['parity-differential'].result }}" = success
+          test "${{ needs['deployment'].result }}" = success
