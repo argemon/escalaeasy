@@ -51,16 +51,23 @@ public static class ServiceCollectionExtensions
     private static RequestQuotaKind QuotaFor(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<RequestQuota>()?.Kind ?? RequestQuotaKind.General;
 
-    public static IServiceCollection AddEscalaEasy(this IServiceCollection services, ProtectionOptions protection)
+    public static IServiceCollection AddEscalaEasy(this IServiceCollection services, ProtectionOptions protection,
+        Analytics.AnalyticsOptions? analyticsOptions = null)
     {
         services.ConfigureHttpJsonOptions(options => EscalaEasy.Application.Contracts.ScheduleJson.Configure(options.SerializerOptions));
         services.AddSingleton(protection);
+        analyticsOptions ??= new();
+        services.AddSingleton(analyticsOptions);
+        services.AddSingleton<EscalaEasy.Application.Telemetry.IAnalyticsStore>(new EscalaEasy.Infrastructure.Telemetry.FileAnalyticsStore(analyticsOptions.Directory));
+        services.AddSingleton<Analytics.AnalyticsCollector>();
+        services.AddHostedService(sp => sp.GetRequiredService<Analytics.AnalyticsCollector>());
         services.AddSingleton<CalculationWorker>();
-        services.AddSingleton<ICalculationRunner>(sp => sp.GetRequiredService<CalculationWorker>());
+        services.AddSingleton<ICalculationRunner, Analytics.ObservedCalculationRunner>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ScheduleJobQueue>();
         services.AddHostedService(sp => sp.GetRequiredService<ScheduleJobQueue>());
-        services.AddSingleton<IExportRunner,ExportWorker>();
+        services.AddSingleton<ExportWorker>();
+        services.AddSingleton<IExportRunner, Analytics.ObservedExportRunner>();
         services.AddSingleton<ExportJobQueue>();
         services.AddHostedService(sp=>sp.GetRequiredService<ExportJobQueue>());
         services.AddValidatorsFromAssemblyContaining<ScheduleRequestValidator>();
@@ -69,7 +76,7 @@ public static class ServiceCollectionExtensions
         {
             if (protection.AllowedOrigins.Length > 0) policy.WithOrigins(protection.AllowedOrigins);
             else policy.SetIsOriginAllowed(_ => false);
-            policy.WithMethods("POST", "GET", "DELETE").WithHeaders("Content-Type").WithExposedHeaders("Retry-After");
+            policy.WithMethods("POST", "GET", "DELETE").WithHeaders("Content-Type", "Authorization").WithExposedHeaders("Retry-After");
         }));
         services.AddRateLimiter(options =>
         {
@@ -81,10 +88,11 @@ public static class ServiceCollectionExtensions
                     var quota = QuotaFor(context);
                     // Generation also consumes the general per-IP quota. Job operations
                     // have independent budgets so polling cannot prevent cancellation.
-                    var category = quota is RequestQuotaKind.JobPoll or RequestQuotaKind.JobCancellation
+                    var category = quota is RequestQuotaKind.JobPoll or RequestQuotaKind.JobCancellation or RequestQuotaKind.Telemetry
                         ? quota : RequestQuotaKind.General;
                     int limit = category switch
                     {
+                        RequestQuotaKind.Telemetry => 30,
                         RequestQuotaKind.JobPoll => protection.JobPollsPerMinute,
                         RequestQuotaKind.JobCancellation => protection.JobCancellationsPerMinute,
                         _ => protection.RequestsPerMinute

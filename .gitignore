@@ -13,6 +13,7 @@ frontend/vite.config.d.ts
 *.escalaeasy.local
 coverage/
 *.log
+analytics-data/
 
 artifacts/parity/
 

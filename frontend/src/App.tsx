@@ -8,11 +8,14 @@ import { OperationalSidebar } from "./components/OperationalSidebar";
 import { OperationalTimeline } from "./components/OperationalTimeline";
 import { SolverPanel } from "./components/SolverPanel";
 import { useScheduleStore } from "./store/scheduleStore";
+import { AnalyticsPrivacy } from "./components/AnalyticsPrivacy";
+import { track } from "./lib/analytics";
 
 const ScheduleCalendar = lazy(() => import("./components/ScheduleCalendar").then(module => ({ default: module.ScheduleCalendar })));
 
 export default function App() {
   const viewMode = useScheduleStore((state) => state.viewMode);
+  useEffect(() => { track("view_opened", viewMode); }, [viewMode]);
   const periodKey = useScheduleStore(state => state.document.id+state.document.planningPeriod.start+state.document.planningPeriod.end);
   const companyName = useScheduleStore(state => state.document.company.name);
   useEffect(() => { document.title = companyName === "EscalaEasy" ? companyName : `${companyName} · EscalaEasy`; }, [companyName]);
@@ -25,6 +28,7 @@ export default function App() {
   return (
     <div className="relative flex h-screen flex-col overflow-hidden bg-background text-foreground">
       <GlobalHeader />
+      <AnalyticsPrivacy />
       <PlanningActions />
       <IntervalNotices />
       <div className="workspace-grid grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-auto p-3 lg:grid-cols-[280px_minmax(0,1fr)]">

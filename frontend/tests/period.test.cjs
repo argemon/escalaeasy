@@ -8,9 +8,9 @@ function load(relative) {
   if(relative.endsWith(".json.ts"))return {default:JSON.parse(fs.readFileSync(path.join(__dirname,"../src",relative.replace(/\.ts$/,"")),"utf8"))};
   if(cache.has(relative)) return cache.get(relative);
   const exports = {}; cache.set(relative,exports);
-  const source = fs.readFileSync(path.join(__dirname,'../src',relative),'utf8');
+  const source = fs.readFileSync(path.join(__dirname,'../src',relative),'utf8').replaceAll('import.meta.env','testEnv');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-  vm.runInNewContext(code,{exports, Date, Map, Set, TextEncoder,window:{get localStorage(){return persistedStorage;}}, crypto, structuredClone, require:r=>r.startsWith('.')?load(path.posix.normalize(path.posix.join(path.posix.dirname(relative),r))+'.ts'):require(r)});
+  vm.runInNewContext(code,{exports, testEnv:{DEV:false}, Date, Map, Set, TextEncoder,window:{get localStorage(){return persistedStorage;}}, crypto, structuredClone, require:r=>r.startsWith('.')?load(path.posix.normalize(path.posix.join(path.posix.dirname(relative),r))+'.ts'):require(r)});
   return exports;
 }
 const {sampleDocument,emptyDocument}=load('data/sample.ts');

@@ -68,6 +68,8 @@ jobs:
         run: node backend/security.integration.cjs
         env:
           SECURITY_BUILD_CONFIGURATION: Release
+      - name: Private analytics, event privacy and persistent journal over HTTP
+        run: node --test backend/analytics.integration.cjs
   parity-differential:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

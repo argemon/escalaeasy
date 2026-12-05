@@ -9,6 +9,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.Timeouts;
+using EscalaEasy.Api.Analytics;
 
 if(args.Length==1&&args[0]=="--export-worker")
 {
@@ -45,7 +46,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         options.KnownProxies.Add(IPAddress.Parse(address));
 });
 builder.Services.AddOpenApi();
-builder.Services.AddEscalaEasy(protection);
+var analyticsOptions = builder.Configuration.GetSection("Analytics").Get<AnalyticsOptions>() ?? new();
+if (analyticsOptions.Enabled && analyticsOptions.AdminToken.Length < 32)
+    throw new InvalidOperationException("Analytics:AdminToken precisa ter pelo menos 32 caracteres.");
+analyticsOptions.Directory = Path.GetFullPath(analyticsOptions.Directory, builder.Environment.ContentRootPath);
+builder.Services.AddEscalaEasy(protection, analyticsOptions);
 builder.Services.AddRequestTimeouts(options => options.DefaultPolicy = new RequestTimeoutPolicy
 {
     Timeout = TimeSpan.FromSeconds(protection.WorkerTimeoutSeconds + protection.QueueWaitSeconds + 5),
@@ -54,6 +59,14 @@ builder.Services.AddRequestTimeouts(options => options.DefaultPolicy = new Reque
 });
 
 WebApplication app = builder.Build();
+// Country must be injected by an explicitly trusted reverse proxy, never by a visitor.
+app.Use(async (context, next) =>
+{
+    var peers = builder.Configuration.GetSection("Protection:TrustedProxies").Get<string[]>() ?? [];
+    bool trusted = peers.Any(peer => context.Connection.RemoteIpAddress?.MapToIPv6().Equals(IPAddress.Parse(peer).MapToIPv6()) == true);
+    if (!trusted) context.Request.Headers.Remove("X-Analytics-Country");
+    await next(context);
+});
 // Do not enable forwarded headers unless specific proxy addresses were configured.
 if ((builder.Configuration.GetSection("Protection:TrustedProxies").Get<string[]>() ?? []).Length > 0) app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment()) app.UseHsts();
@@ -65,6 +78,7 @@ app.Use(async (context, next) =>
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
     context.Response.Headers.CacheControl = "no-store";
     var clock = Stopwatch.StartNew();
+    string? failureCode = null;
     // A client can stall while the JSON binder is still reading. Abort the
     // transport after a short grace period even if cooperative timeout handling
     // has not returned from that read yet.
@@ -83,6 +97,7 @@ app.Use(async (context, next) =>
         };
         // Never log the exception message: JSON parsers can include personal input.
         app.Logger.LogWarning("API failure {Code}, type {ExceptionType}", code, exception.GetType().Name);
+        failureCode = code;
         context.Response.StatusCode = status;
         if (status is 429 or 503) context.Response.Headers.RetryAfter = "5";
         await context.Response.WriteAsJsonAsync(ApiFailure.Envelope(code, message), context.RequestAborted);
@@ -90,6 +105,12 @@ app.Use(async (context, next) =>
     finally
     {
         string route = context.GetEndpoint()?.DisplayName ?? "unmatched";
+        if (context.Response.StatusCode >= 400 && !context.Request.Path.StartsWithSegments("/telemetry"))
+        {
+            string template = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "unmatched";
+            app.Services.GetRequiredService<AnalyticsCollector>().Record("api_error",
+                template + ":" + (failureCode ?? context.Response.StatusCode.ToString()), clock.ElapsedMilliseconds);
+        }
         app.Logger.LogInformation("API {Route} returned {Status} in {DurationMs}ms", route, context.Response.StatusCode, clock.ElapsedMilliseconds);
     }
 });
@@ -115,11 +136,12 @@ app.Use(async (context, next) =>
     await next(context);
 });
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
+app.MapAnalytics();
 app.MapGet("/", () => ApiEnvelope<object>.Ok(new { product = "EscalaEasy", mode = "local-first", endpoints = new[] { "/solve", "/validate", "/analyze", "/import", "/export" } }));
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 foreach (string operation in new[] { "solve", "validate", "analyze" })
 {
-    var endpoint = app.MapPost("/" + operation, async (ScheduleRequest request, CalculationWorker worker, IValidator<ScheduleRequest> validator, CancellationToken cancellation) =>
+    var endpoint = app.MapPost("/" + operation, async (ScheduleRequest request, ICalculationRunner worker, IValidator<ScheduleRequest> validator, CancellationToken cancellation) =>
     {
         var validation = await validator.ValidateAsync(request, cancellation);
         if (!validation.IsValid)

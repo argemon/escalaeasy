@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { track } from "../lib/analytics";
 import { cancelQueuedExport, type ExportProgress } from "../lib/queuedExport";
 import { exportSchedulePdf } from "../lib/schedulePdf";
 import type { EscalaEasyDocument } from "../types/schedule";
@@ -9,13 +10,15 @@ export const useExportStore=create<ExportState>((set,get)=>({
   active:false,cancelling:false,updatedAt:0,failed:false,
   startPdf:async document=>{
     if(get().active)return;
+    track("pdf_started");
     // Freeze the submitted snapshot even if the user edits while waiting.
     const submitted=structuredClone(document);
     set({active:true,cancelling:false,progress:undefined,message:undefined,failed:false,updatedAt:Date.now()});
     try{
       const downloaded=await exportSchedulePdf(submitted,progress=>set(progress.reconnecting?{progress}:{progress,updatedAt:Date.now()}));
+      track(downloaded?"pdf_download":"pdf_cancelled");
       set({message:downloaded?"PDF preparado. O download foi iniciado com a escala salva no momento do pedido.":"Exportação cancelada. Seu planejamento foi mantido."});
-    }catch(error){set({failed:true,message:error instanceof Error?error.message:"Não foi possível exportar o PDF."});}
+    }catch(error){track("pdf_failed");set({failed:true,message:error instanceof Error?error.message:"Não foi possível exportar o PDF."});}
     finally{set({active:false,cancelling:false,progress:undefined});}
   },
   cancel:async()=>{
