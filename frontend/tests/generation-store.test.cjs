@@ -7,7 +7,7 @@ function setup(outcome="success",realStore){
  const exports={};
  const source=fs.readFileSync(path.join(__dirname,'../src/store/generationStore.ts'),'utf8');
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
- vm.runInNewContext(code,{exports,Date,Error,require:r=>r==='../lib/scheduleQuality'?{changedPeople:(before,after)=>before.assignments&&after.assignments?require('./source-loader.cjs')()('lib/scheduleQuality.ts').changedPeople(before,after):0}:r==='zustand'?require(r):r==='./scheduleStore'?{useScheduleStore:{getState:()=>realStore?.getState()??schedule}}:r==='../lib/planningPeriod'?{periodError:()=>null}:r==='../lib/generationProposal'?{generationProposal:()=>({})}:{
+ vm.runInNewContext(code,{exports,Date,Error,require:r=>r==='../lib/analytics'?{track:()=>{}}:r==='../lib/scheduleQuality'?{changedPeople:(before,after)=>before.assignments&&after.assignments?require('./source-loader.cjs')()('lib/scheduleQuality.ts').changedPeople(before,after):0}:r==='zustand'?require(r):r==='./scheduleStore'?{useScheduleStore:{getState:()=>realStore?.getState()??schedule}}:r==='../lib/planningPeriod'?{periodError:()=>null}:r==='../lib/generationProposal'?{generationProposal:()=>({})}:{
   solveQueued:async(_document,progress)=>{calls++;progress({id:'token',state:'queued'});return new Promise(resolve=>{complete=resolve;});},
   cancelQueuedSolve:async()=>{}
  }});

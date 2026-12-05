@@ -1,4 +1,5 @@
 import { normalizeResultTimes } from "./dateTime";
+import { track } from "./analytics";
 import { calculationDocument, restoreCalculationLabels } from "./calculationDocument";
 import { downloadText, nativeFilename, readNativeFile, serializeNative } from "./nativeDocument";
 export { serializeNative } from "./nativeDocument";
@@ -52,9 +53,13 @@ export async function solveSchedule(document: EscalaEasyDocument): Promise<Sched
 }
 
 export function exportNative(document: EscalaEasyDocument) {
-  downloadText(serializeNative(document), nativeFilename(document));
+  track("native_export_started");
+  try { downloadText(serializeNative(document), nativeFilename(document)); track("native_export_download"); }
+  catch (error) { track("native_export_failed"); throw error; }
 }
 
 export async function importNative(file: File): Promise<EscalaEasyDocument> {
-  return readNativeFile(file);
+  track("native_import_started");
+  try { const document = await readNativeFile(file); track("native_import_read"); return document; }
+  catch (error) { track("native_import_failed"); throw error; }
 }

@@ -1,5 +1,11 @@
 # Arquitetura atual
 
+Seguimento de 05/12/2026: analytics operacional próprio usa porta/contrato em
+Application, diário limitado em Infrastructure e coleta/autenticação na API.
+Decoradores dos runners observam resultados sem modificar os processos filhos.
+Frontend tem cliente opt-in e painel privado em `/analytics`, sem conteúdo das
+escalas. Configuração, privacidade e limites: [analytics](analytics.md).
+
 Seguimento de 25/11/2026: PDF/XLSX usam `ExportJobQueue` na API e `ExportWorker`
 em processo filho, com fila FIFO, tickets privados, retenção e orçamento próprios.
 O frontend acompanha a fila e preserva o snapshot solicitado até o download.
