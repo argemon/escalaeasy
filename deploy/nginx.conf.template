@@ -1,0 +1,62 @@
+map $http_x_forwarded_proto $public_scheme {
+    default $scheme;
+    https https;
+    http http;
+}
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+    access_log off;
+
+    # Only the actual Coolify proxy network may supply the visitor's address.
+    set_real_ip_from ${COOLIFY_PROXY_CIDR};
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive off;
+
+    client_max_body_size 2m;
+    client_body_timeout 15s;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    location = /ready {
+        access_log off;
+        return 200 'ready';
+        add_header Content-Type text/plain;
+    }
+
+    location ~* ^/(solve|validate|analyze|import|export|telemetry|health)(/|$) {
+        proxy_pass http://api:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # Replace, never append to, headers provided by a browser.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $public_scheme;
+        proxy_set_header X-Analytics-Country "";
+        proxy_set_header Connection "";
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 25s;
+        proxy_send_timeout 25s;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control 'public, immutable';
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control 'no-cache';
+    }
+}

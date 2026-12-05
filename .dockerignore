@@ -1,0 +1,17 @@
+.git
+.vs
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/*.log
+**/*.user
+**/.env
+**/.env.*
+!**/.env.example
+artifacts
+output
+tmp
+analytics-data
+review
