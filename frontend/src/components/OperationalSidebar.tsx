@@ -7,6 +7,8 @@ import { AlertTriangle, ArrowRight, Check, Clock3, ShieldCheck, Users } from "lu
 import { useState, type ReactNode } from "react";
 import { RolesEditor } from "./RolesEditor";
 import { CompanyEditor } from "./CompanyEditor";
+import { FirstVisitGuide } from "./FirstVisitGuide";
+import { SupportProject } from "./SupportProject";
 import { outsideOperatingHours } from "../lib/coverageRules";
 import { dayLabels, regimeLabel } from "../lib/planning";
 import { useScheduleStore } from "../store/scheduleStore";
@@ -33,6 +35,7 @@ export function OperationalSidebar() {
   const expanded = completed < steps.length || showSetup;
   return (
     <Panel className="flex h-full min-h-0 w-full flex-col border-r">
+      <FirstVisitGuide onStart={() => { setSection("company"); setShowSetup(true); setEditor("company"); }} />
       <div className="setup-heading">
         <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">{completed===4?"Configurações":"Configure sua escala"}</h2><span className="text-xs text-primary" role="status">{completed}/4 concluídas</span></div>
         {completed===4&&<Button type="button" className="w-full" aria-expanded={expanded} onClick={()=>setShowSetup(!showSetup)}>{expanded?"Recolher configurações":"Editar configurações"}</Button>}
@@ -149,6 +152,7 @@ export function OperationalSidebar() {
           {!currentStep.done && <p className="mt-2 text-xs text-muted-foreground">Salve este cadastro para continuar.</p>}
         </div>
       </div>}
+      <div className="flex shrink-0 justify-center border-t border-border px-3 py-1"><SupportProject /></div>
       {editor && <CompanyEditor tab={editor} onClose={() => setEditor(null)} onSaved={() => { if (editor === "company") setSection("roles"); }} />}
     </Panel>
   );

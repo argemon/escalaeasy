@@ -19,6 +19,18 @@ const plain=v=>JSON.parse(JSON.stringify(v));
 function fixture(load) {const d=structuredClone(load('data/sample.ts').sampleDocument);d.company.name='Meu planejamento';return d;}
 function saved(document,extra={}) {return JSON.stringify({version:2,state:{document,theme:'dark',viewMode:'month',...extra}});}
 
+test('first access starts empty and unconfigured without persisting over recovery data',()=>{
+  const storage=memory(),{load}=session(storage),{useScheduleStore:store}=load('store/scheduleStore.ts');
+  const d=store.getState().document;
+  assert.equal(d.employees.length,0);
+  assert.equal(d.assignments.length,0);
+  assert.equal(d.roles.length,0);
+  assert.equal(d.company.coverage.length,0);
+  assert.equal(d.setup.companyConfigured,false);
+  assert.notEqual(d.id,load('data/sample.ts').sampleDocument.id);
+  assert.equal(storage.getItem('escalaeasy-state'),null);
+});
+
 test('EscalaEasy stores company names, native documents and recovery copies under the EscalaEasy identity',()=>{
   for(const name of ['EscalaEasy','Empresa do cliente']){
     const storage=memory(),{load}=session(storage),d=load('lib/documentLifecycle.ts').normalizeDocument(load('lib/nativeDocument.ts').validateNativeDocument(fixture(load)));d.company.name=name;

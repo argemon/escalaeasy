@@ -17,7 +17,7 @@ import { nowInstant, normalizeResultTimes, moveShift } from "../lib/dateTime";
 import { periodError, type PlanningPeriod } from "../lib/planningPeriod";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { sampleDocument, emptyDocument } from "../data/sample";
+import { emptyDocument } from "../data/sample";
 import { analyzeDocument } from "../lib/analysis";
 import type { Employee, EscalaEasyDocument, ScheduleResult, ShiftAssignment } from "../types/schedule";
 
@@ -69,7 +69,7 @@ export const useScheduleStore = create<ScheduleState>()(persist((rawSet, get) =>
   redo:()=>{const current=get().document,restored=history.redo(current),document=restored?retainPublications(current,restored):undefined;if(document)rawSet({...presentDocument(document),selectedShift:undefined,selectedEmployeeId:undefined,planningFocus:undefined,undoCount:history.past.length,redoCount:history.future.length});},
   selectShift:selectedShift=>set({selectedShift,selectedEmployeeId:undefined}),
   applyPlanningPreview:(preview,allowDraft)=>set(state=>({...presentDocument({...confirmPlanning(state.document,preview,allowDraft),updatedAt:nowInstant()}),selectedShift:undefined,selectedEmployeeId:undefined})),
-  ...presentDocument(migrateDocument(sampleDocument).document),theme:"light",viewMode:"timeline",selectedRole:"todos",
+  ...presentDocument(emptyDocument()),theme:"light",viewMode:"timeline",selectedRole:"todos",
   setTheme: theme => set({theme}),setViewMode:viewMode => set({viewMode}),
   setSolverStatus:solverStatus => set({solverStatus}),setSelectedRole:selectedRole => set({selectedRole}),
   setSelectedEmployeeId:selectedEmployeeId => set({selectedEmployeeId,selectedShift:undefined}),

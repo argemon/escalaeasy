@@ -4,6 +4,34 @@ O diagnóstico local (`frontend/src/lib/laborRules.ts`) e o domínio C# (`backen
 
 ## Inventário e decisões
 
+### Primeiro acesso vazio e orientação inicial — 05/12/2026
+
+O primeiro acesso sem planejamento recuperável passa a usar `emptyDocument()`,
+como a ação Limpar tudo: sem funções, cobertura, equipe ou turnos de exemplo,
+com empresa ainda não configurada e período inicial calculado pela política
+existente. O cenário de regressão em
+[`recovery.test.cjs`](../frontend/tests/recovery.test.cjs) reproduziu os três
+funcionários indevidos antes da alteração. Documentos já salvos, inclusive o
+exemplo caso tenha sido salvo anteriormente, continuam recuperáveis sem apagar
+ou reinterpretar seus dados.
+
+As boas-vindas resumem configuração, período/geração, exportação/importação e
+PDF/limpeza. Começar pela empresa abre o editor existente; fechar, explorar ou
+usar Escape dispensa o aviso. A preferência `escalaeasy-welcome-dismissed`
+fica separada do documento e da recuperação: não vai no `.escalaeasy` e não é
+apagada por Limpar tudo. O guia Como usar continua disponível. Sem armazenamento,
+a dispensa vale durante a página atual; apagar os dados do navegador permite
+nova exibição. Trata-se de comportamento do frontend, sem alteração de políticas
+de escala C#, cenários de regras compartilhados ou implementação/saída do PDF.
+
+Validação local: lint, build e 808/808 testes frontend em cada fuso
+(America/Cuiaba e America/New_York), incluindo persistência, recuperação e
+indisponibilidade de armazenamento. Sete fluxos no Edge headless com build de
+produção: desktop, Escape, fechar, explorar, documento existente, celular
+(390 × 844) e armazenamento bloqueado, sem erros JavaScript não tratados.
+Conteúdo, links e diff revisados. CI remota completa ainda necessária antes da
+integração; sem integração ou publicação nesta entrega.
+
 Turnos sobrepostos na edição manual — 19/11/2026: `ShiftOverlapPolicy` e `policies/shiftOverlap.ts` bloqueiam novas interseções entre turnos da mesma pessoa, com segundos civis e limite final exclusivo. A confirmação com ciência de outros conflitos não dispensa o bloqueio. Documentos antigos continuam carregáveis e reparáveis; não há exclusão automática. Os 12 casos compartilhados estão em `shared/shift-overlap-scenarios.json`. Fluxo simplificado e limites na [decisão 031](decisions/031-manual-shift-overlap.md).
 
 Entrega 3 de proteção da validação (31/10/2026): Zod 3.25.76 substituído por
