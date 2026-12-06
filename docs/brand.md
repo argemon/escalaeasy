@@ -20,4 +20,14 @@ Preserve proporções, fundo transparente e espaço ao redor dos SVGs. Para rege
 
 O nome público e técnico é **EscalaEasy**: extensão `.escalaeasy`, chaves `escalaeasy-state` e `escalaeasy-recovery`, namespaces e assemblies `EscalaEasy.*`, solução `EscalaEasy.slnx` e projetos/pastas correspondentes. Não há aliases ou migração de armazenamento de uma identidade anterior; o lançamento será feito exclusivamente como EscalaEasy.
 
-Repositório oficial: [github.com/argemon/escalaeasy](https://github.com/argemon/escalaeasy). Nenhum domínio de hospedagem é presumido e esta atualização não publica uma versão.
+Repositório oficial: [github.com/argemon/escalaeasy](https://github.com/argemon/escalaeasy). Domínio público: [escalaeasy.tech](https://escalaeasy.tech/).
+
+## Prévia de compartilhamento
+
+A [capa PNG](../frontend/public/brand/social-preview-v1.png) de 1200 × 630 usa a logo oficial, o slogan e uma ilustração de escala semanal. O [SVG de origem](../frontend/public/brand/social-preview.svg) reutiliza a logo e a fonte local. Para regenerar o PNG, instale Playwright no runtime local de revisão (`npm install --prefix artifacts/review-runtime --no-save playwright`) e execute `node tools/generate-social-preview.cjs`. No Windows, o script usa Edge; nos demais sistemas, instale Chromium com o CLI do Playwright.
+
+O [HTML inicial](../frontend/index.html) declara URL canônica, Open Graph e Twitter Card com URL HTTPS absoluta da imagem, dimensões e texto alternativo. Os metadados estão disponíveis sem executar JavaScript. A imagem é estática e pública, sem dados de funcionários ou documentos. O PNG pronto é versionado e não exige renderização no build ou no servidor.
+
+Esta mudança prepara os arquivos para publicação; a prévia externa depende do deploy. Redes podem manter prévias anteriores em cache. Após publicar, confira o link no [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/). Em futuras alterações da arte, use um novo nome de PNG e atualize os dois metadados de imagem para evitar reutilização do arquivo antigo.
+
+Verificação local em 05/12/2026: imagem renderizada e inspecionada, lint e build aprovados, 808 testes frontend aprovados. O preview do build respondeu HTTP 200 com metadados no HTML e PNG de 1200 × 630, MIME `image/png`, para requisições com os identificadores de WhatsApp, LinkedInBot e Twitterbot. Isso verifica a entrega local dos arquivos; não comprova atualização dos caches ou renderização nas plataformas. A CI completa e a publicação permanecem pendentes antes da integração. A alteração se limita à capa, aos metadados e à sua reprodução/documentação, preservando as regras de escala e o PDF aprovado.

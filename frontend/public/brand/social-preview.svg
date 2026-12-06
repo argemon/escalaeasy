@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">EscalaEasy — Sua escala. Sem complicação.</title>
+  <desc id="desc">Logo oficial com uma ilustração de escala semanal nas cores azul-petróleo e verde.</desc>
+  <defs>
+    <style>
+      @font-face { font-family: Inter; src: url('fonts/Inter-Bold.woff2') format('woff2'); font-weight: 700; }
+      text { font-family: Inter, sans-serif; font-weight: 700; }
+    </style>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#edf6f2"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#164e63" opacity=".09"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#164e63" flood-opacity=".12"/>
+    </filter>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1200v630H0z"/>
+  <path fill="url(#grid)" d="M650 0h550v630H650z"/>
+  <circle cx="1058" cy="304" r="275" fill="#53b58a" opacity=".09"/>
+  <path fill="#164e63" d="M0 0h1200v8H0z"/>
+  <path fill="#53b58a" d="M820 0h380v8H820z"/>
+
+  <image href="logo.svg" x="68" y="74" width="400" height="72"/>
+  <text x="72" y="261" font-size="62" letter-spacing="-2.6" fill="#164e63">Sua escala.</text>
+  <text x="72" y="335" font-size="62" letter-spacing="-2.6" fill="#164e63">Sem complicação.</text>
+  <rect x="74" y="366" width="64" height="6" rx="3" fill="#53b58a"/>
+  <text x="74" y="418" font-size="23" fill="#496773">Monte escalas de trabalho,</text>
+  <text x="74" y="453" font-size="23" fill="#496773">confira a cobertura e organize sua equipe.</text>
+  <text x="74" y="558" font-size="22" fill="#164e63">escalaeasy.tech</text>
+  <path d="M258 550h21m-7-7 7 7-7 7" fill="none" stroke="#53b58a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(694 146) rotate(-5 211 170)">
+    <rect width="422" height="340" rx="24" fill="white" filter="url(#shadow)"/>
+    <rect width="422" height="75" rx="24" fill="#164e63"/>
+    <path fill="#164e63" d="M0 38h422v37H0z"/>
+    <text x="26" y="46" font-size="20" fill="white">Sua equipe, organizada.</text>
+    <g fill="#53b58a">
+      <rect x="44" y="-15" width="10" height="31" rx="5"/>
+      <rect x="368" y="-15" width="10" height="31" rx="5"/>
+    </g>
+    <g font-size="13" fill="#6b828b" text-anchor="middle">
+      <text x="44" y="107">DOM</text><text x="100" y="107">SEG</text>
+      <text x="156" y="107">TER</text><text x="212" y="107">QUA</text>
+      <text x="268" y="107">QUI</text><text x="324" y="107">SEX</text>
+      <text x="380" y="107">SÁB</text>
+    </g>
+    <g stroke="#e8efed" stroke-width="1">
+      <path d="M16 123h390M16 182h390M16 241h390M72 123v173M128 123v173M184 123v173M240 123v173M296 123v173M352 123v173"/>
+    </g>
+    <g fill="#dceee5">
+      <rect x="80" y="135" width="96" height="34" rx="8"/>
+      <rect x="248" y="135" width="96" height="34" rx="8"/>
+      <rect x="24" y="194" width="96" height="34" rx="8"/>
+      <rect x="192" y="253" width="152" height="34" rx="8"/>
+    </g>
+    <g fill="#53b58a">
+      <rect x="192" y="194" width="96" height="34" rx="8"/>
+      <rect x="80" y="253" width="96" height="34" rx="8"/>
+    </g>
+    <g fill="#164e63">
+      <rect x="192" y="135" width="40" height="34" rx="8"/>
+      <rect x="304" y="194" width="96" height="34" rx="8"/>
+    </g>
+    <g fill="#164e63" opacity=".25">
+      <rect x="96" y="149" width="40" height="6" rx="3"/>
+      <rect x="264" y="149" width="48" height="6" rx="3"/>
+      <rect x="40" y="208" width="48" height="6" rx="3"/>
+      <rect x="208" y="267" width="72" height="6" rx="3"/>
+    </g>
+    <g stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="m204 152 5 5 10-11m-8 65 5 5 10-11m-127 65 5 5 10-11"/>
+    </g>
+  </g>
+  <g transform="translate(1038 446)">
+    <circle r="37" fill="#53b58a" stroke="white" stroke-width="7"/>
+    <path d="m-15 0 10 10L16-12" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
