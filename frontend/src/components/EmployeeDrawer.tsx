@@ -73,7 +73,7 @@ function EmployeeForm({ initial, isNew }: { initial: Employee; isNew: boolean })
     if(copyName!==null){try{upsertEmployee(duplicateEmployee(employeeOn(employee,document.planningPeriod.start),crypto.randomUUID(),copyName));}catch(e){setError((e as Error).message);}return;}
     upsertEmployee(employee);
   }
-  return <div className="absolute inset-0 z-30 flex justify-start bg-black/40" {...backdrop}>
+  return <div className="fixed inset-0 z-30 flex justify-start bg-black/40" {...backdrop}>
     <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label={isNew ? "Adicionar funcionário" : "Editar funcionário"} className="h-full w-full max-w-md border-r border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); requestClose(); } }}>
       <form onSubmit={save} className="flex h-full flex-col">
         <header className="flex items-center justify-between border-b border-border p-5"><h2 className="text-xl font-semibold">{isNew ? "Adicionar funcionário" : "Editar funcionário"}</h2><Button type="button" onClick={requestClose}>Fechar</Button></header>

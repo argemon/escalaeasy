@@ -61,10 +61,10 @@ export function CompanyEditor({ tab, onClose, onSaved, focusContext }: { tab: "c
   const time = (label: string,value: string,onChange: (s:string) => void) => <Field label={label}><TimeInput required value={value} onChange={onChange} /></Field>;
   const duration = (label: string,value: string,onChange: (s:string) => void) => <Field label={label}><DurationInput required value={value} onChange={onChange} /></Field>;
   const intervalClosure = <><h3 className="font-semibold">Fechamento da empresa para intervalo</h3><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(company.middayClosure)} onChange={e => patch({middayClosure:e.target.checked ? {start:"12:00:00",end:"13:00:00"} : undefined})} />A empresa fecha para intervalo</label>{company.middayClosure && <><div className="grid grid-cols-2 gap-3">{time("Fecha para intervalo",company.middayClosure.start,v => patch({middayClosure:{...company.middayClosure!,start:v}}))}{time("Reabre após intervalo",company.middayClosure.end,v => patch({middayClosure:{...company.middayClosure!,end:v}}))}</div><p className="text-xs text-muted-foreground">A cobertura normal não é exigida durante o fechamento. Turnos que atravessarem esse horário terão pausas que cobrem todo o fechamento. Fora desse período, o gerador alterna as pausas conforme a demanda.</p></>}<p className="text-sm text-muted-foreground">Todos saem para intervalo durante o fechamento. Para um estoquista ou outra exceção, abra o funcionário e marque “Trabalha durante o fechamento para intervalo”. O intervalo dessa pessoa será em outro horário.</p></>;
-  return <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-3" {...backdrop}>
-    <form ref={dialogRef} role="dialog" aria-modal="true" aria-label={tab === "company" ? "Configurar empresa" : "Configurar cobertura mínima"} onSubmit={save} onClick={e => e.stopPropagation()} onKeyDown={e => { if(e.key === "Escape") { e.preventDefault(); e.stopPropagation(); requestClose(); } }} className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg border border-border bg-card shadow-xl">
-      <header className="flex items-center justify-between border-b border-border p-4"><h2 className="text-xl font-semibold">{company.name || "Configurar empresa"}<span className="block text-sm font-normal text-muted-foreground">{tab === "company" ? "Configurações da empresa" : "Cobertura mínima"}</span></h2><Button type="button" onClick={requestClose}>Fechar</Button></header>
-      <div ref={rulesContainer} className="space-y-4 overflow-auto p-4">
+  return <div className="company-editor-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-3" {...backdrop}>
+    <form ref={dialogRef} role="dialog" aria-modal="true" aria-label={tab === "company" ? "Configurar empresa" : "Configurar cobertura mínima"} onSubmit={save} onClick={e => e.stopPropagation()} onKeyDown={e => { if(e.key === "Escape") { e.preventDefault(); e.stopPropagation(); requestClose(); } }} className="company-editor flex max-h-[90dvh] w-full max-w-2xl flex-col rounded-lg border border-border bg-card shadow-xl">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border p-4"><h2 className="min-w-0 break-words text-xl font-semibold">{company.name || "Configurar empresa"}<span className="block text-sm font-normal text-muted-foreground">{tab === "company" ? "Configurações da empresa" : "Cobertura mínima"}</span></h2><Button className="shrink-0" type="button" onClick={requestClose}>Fechar</Button></header>
+      <div ref={rulesContainer} className="min-h-0 flex-1 space-y-4 overflow-auto p-4">
 
       {tab === "company" ? <>
         <Field label="Nome da empresa"><input autoFocus required value={company.name} onChange={e => patch({name:e.target.value})} /></Field>
@@ -95,7 +95,7 @@ export function CompanyEditor({ tab, onClose, onSaved, focusContext }: { tab: "c
         <Button type="button" onClick={() => { revealNewRule.current = true; setCoverage(rules => [...rules,{role:"",daysMode:"operating",allowsOutsideHours:false,days:[...company.operatingDays],start:company.opensAt,end:company.closesAt,minimumEmployees:1}]); }}>Adicionar regra de cobertura</Button>
       </>}
       {error && <p role="alert" className="text-red-400">{displayTemporalText(error)}</p>}
-      </div><footer className="flex gap-2 border-t border-border p-4"><Button type="submit">Salvar alterações</Button><Button type="button" onClick={requestClose}>Cancelar</Button></footer>
+      </div><footer className="flex shrink-0 gap-2 border-t border-border p-4"><Button type="submit">Salvar alterações</Button><Button type="button" onClick={requestClose}>Cancelar</Button></footer>
     </form>
   </div>;
 }

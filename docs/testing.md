@@ -4,6 +4,8 @@ Em 26/11/2026, a nomenclatura de caminhos, projetos, namespaces e identificadore
 
 Os projetos têm dependências e objetivos distintos; helpers de teste retornam capacidades reais, sem uma fachada combinando análise/validação/geração.
 
+Revisão de interface em celulares: [comportamento, reprodução e limites da emulação de iPhone](mobile.md). O script `node tools/review-mobile.cjs` usa o build de produção local para verificar navegação por toque, formulários, apresentação das escalas e preservação dos dados.
+
 | Grupo | Projeto/comando | Fronteira verificada |
 | --- | --- | --- |
 | Puro | EscalaEasy.Analysis.Tests (239 casos) | Apenas Application/Domain: valores/agregados, políticas, regimes, hashes completos, comandos e admissão. Deployment sem Infrastructure/API/OR-Tools. |

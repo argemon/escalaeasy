@@ -45,8 +45,8 @@ export function WeeklySchedule() {
     </header>
     <RestOverview />
     <section className="min-h-0 flex-1 overflow-auto p-3" aria-label="Horários da semana por pessoa">
-      <table className="w-full min-w-[820px] table-fixed border-separate border-spacing-0 text-left text-xs">
-        <caption className="pb-3 text-left text-xs text-muted-foreground">Uma linha por pessoa. Prévia: horário estimado; gere a escala para confirmar. +1d: termina no dia seguinte.</caption>
+      <table className="weekly-schedule-table w-full min-w-[820px] table-fixed border-separate border-spacing-0 text-left text-xs">
+        <caption className="pb-3 text-left text-xs text-muted-foreground">Horários por pessoa. Prévia: horário estimado; gere a escala para confirmar. +1d: termina no dia seguinte.</caption>
         <thead className="sticky top-0 z-10">
           <tr>
             <th scope="col" className="sticky left-0 z-20 w-40 border border-border bg-card px-3 py-2 font-semibold">Pessoa / Função</th>
@@ -66,6 +66,7 @@ export function WeeklySchedule() {
               const personShifts = shifts.filter(shift => shift.employeeId === employee.id).sort((a, b) => a.start.localeCompare(b.start));
               const workload = analysis.workloads?.filter(w=>w.employeeId===employee.id).flatMap(w=>w.days).find(d=>d.date.slice(0,10)===key);
               return <td key={key} className={"border-r border-b border-border px-2 py-3 align-top " + (!inPeriod || closed && !personShifts.length ? "bg-muted/40" : "bg-card")}>
+                <div className="mobile-weekday"><strong>{dayLabels[day.getDay()]} · {dateLabel(day)}</strong><span>{!inPeriod ? "Fora do período" : holidayOn(document.company,key)?.name ?? (closed ? "Empresa fechada" : "")}</span></div>
                 {personShifts.length ? <div className="space-y-2">{personShifts.map(shift => {
                   const overnight = datePart(shift.end) > datePart(shift.start);
                   const label = displayClock(shift.start) + "–" + displayClock(shift.end) + (overnight ? " +1d" : "");

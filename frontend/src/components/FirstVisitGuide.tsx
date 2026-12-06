@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { dismissFirstVisitGuide, shouldShowFirstVisitGuide } from "../lib/firstVisitGuide";
 import { Button, IconButton } from "./ui";
 
 const steps = [
-  { title: "Comece pela empresa", description: "Na lateral, clique em Configurar empresa e informe os dias e horários de funcionamento. Depois, siga as etapas Funções → Cobertura → Equipe." },
-  { title: "Gere e revise sua escala", description: "No topo, escolha o período e clique em Aplicar período. Com os cadastros prontos, use Gerar Escala e confira os turnos e os avisos." },
+  { title: "Comece pela empresa", description: "Em Configure sua escala, clique em Configurar empresa e informe os dias e horários de funcionamento. Depois, siga as etapas Funções → Cobertura → Equipe." },
+  { title: "Gere e revise sua escala", description: "No topo, abra Período, escolha as datas e clique em Aplicar período. Com os cadastros prontos, use Gerar Escala e confira os turnos e os avisos." },
   { title: "Salve para continuar depois", description: "Em Dados e opções → Exportar, baixe seu arquivo .escalaeasy. Para continuar de onde parou, abra esse arquivo em Importar. O planejamento também fica salvo neste navegador." },
   { title: "Imprima ou comece de novo", description: "No topo, use Baixar PDF para obter a escala para impressão. Para recomeçar, abra Dados e opções → Limpar tudo. Exporte uma cópia antes se quiser guardar o trabalho." },
 ];
@@ -25,7 +26,7 @@ export function FirstVisitGuide({ onStart }: { onStart: () => void }) {
   }
 
   if (!open) return null;
-  return (
+  return createPortal(
     <dialog ref={dialogRef} aria-labelledby="first-visit-title" aria-describedby="first-visit-description" onClose={dismiss}
       className="m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-auto rounded-2xl border border-border bg-card p-5 text-foreground shadow-xl backdrop:bg-black/60 sm:p-6">
       <div className="flex items-start justify-between gap-4">
@@ -47,6 +48,6 @@ export function FirstVisitGuide({ onStart }: { onStart: () => void }) {
         <Button className="bg-card text-foreground dark:bg-card dark:text-foreground" onClick={dismiss}>Explorar por conta própria</Button>
         <Button autoFocus onClick={() => { dismiss(); onStart(); }}>Começar pela empresa</Button>
       </div>
-    </dialog>
+    </dialog>, document.body
   );
 }

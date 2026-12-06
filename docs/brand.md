@@ -22,6 +22,12 @@ O nome público e técnico é **EscalaEasy**: extensão `.escalaeasy`, chaves `e
 
 Repositório oficial: [github.com/argemon/escalaeasy](https://github.com/argemon/escalaeasy). Domínio público: [escalaeasy.tech](https://escalaeasy.tech/).
 
+## Cores da interface
+
+Revisão de 06/12/2026: os botões, seleções e destaques usam **verde floresta** no tema claro (`hsl(126 25% 33%)`, aproximadamente `#3F6943`) e **sálvia** no tema escuro (`hsl(88 27% 64%)`, aproximadamente `#A5BC8A`). São verdes menos saturados, com fundo claro neutro, substituindo o verde azulado anterior da interface (`hsl(164 65% 29%)` / `hsl(162 72% 48%)`).
+
+Os tokens `--primary` em [globals.css](../frontend/src/styles/globals.css) controlam essa paleta nas duas aparências. O texto dos botões continua branco no tema claro e quase preto sobre sálvia no tema escuro. As cores oficiais da logo descritas acima e a saída aprovada do PDF permanecem preservadas; a paleta dos controles é independente da arte da marca.
+
 ## Prévia de compartilhamento
 
 A [capa PNG](../frontend/public/brand/social-preview-v1.png) de 1200 × 630 usa a logo oficial, o slogan e uma ilustração de escala semanal. O [SVG de origem](../frontend/public/brand/social-preview.svg) reutiliza a logo e a fonte local. Para regenerar o PNG, instale Playwright no runtime local de revisão (`npm install --prefix artifacts/review-runtime --no-save playwright`) e execute `node tools/generate-social-preview.cjs`. No Windows, o script usa Edge; nos demais sistemas, instale Chromium com o CLI do Playwright.

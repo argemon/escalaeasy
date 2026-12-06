@@ -21,7 +21,7 @@ const viewModes: { mode: ViewMode; label: string; description: string }[] = [
 
 
 
-export function GlobalHeader() {
+export function GlobalHeader({ onNavigate }: { onNavigate: () => void }) {
   const { document, analysis, theme, setTheme, viewMode, setViewMode, solverStatus, importDocument, clearAll } = useScheduleStore();
 
   const generation = useGenerationStore();
@@ -139,10 +139,10 @@ export function GlobalHeader() {
         {viewModes.filter(v => v.mode !== "heatmap").map(({mode,label,description}) => {
           const active = mode === "coverage" ? group === "coverage" : viewMode === mode;
           return <button key={mode} title={description} aria-describedby="view-description" aria-current={active ? "page" : undefined}
-            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${mode === "solver"
+            className={`view-${mode} inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${mode === "solver"
               ? `border border-primary bg-primary font-semibold text-white shadow-md hover:brightness-110 dark:text-slate-950 ${active ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""}`
               : `font-medium ${active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}`}
-            onClick={() => setViewMode(mode)}>
+            onClick={() => { setViewMode(mode); onNavigate(); }}>
             {mode === "solver" && <Sparkles className="size-4" aria-hidden="true" />}
             {mode === "coverage" ? "Cobertura" : label}
           </button>;

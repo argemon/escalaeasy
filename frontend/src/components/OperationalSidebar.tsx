@@ -14,7 +14,7 @@ import { dayLabels, regimeLabel } from "../lib/planning";
 import { useScheduleStore } from "../store/scheduleStore";
 import { Badge, Button, Panel } from "./ui";
 
-export function OperationalSidebar() {
+export function OperationalSidebar({ onOpenSetup, onShowSchedule }: { onOpenSetup: () => void; onShowSchedule: () => void }) {
   const { document, analysis, selectedEmployeeId, setSelectedEmployeeId } = useScheduleStore();
 
   const [section, setSection] = useState<"company" | "roles" | "coverage" | "team">("company");
@@ -33,9 +33,10 @@ export function OperationalSidebar() {
   const currentStep = steps[currentIndex];
   const [showSetup,setShowSetup] = useState(true);
   const expanded = completed < steps.length || showSetup;
+  function showSolver() { useScheduleStore.getState().setViewMode("solver"); onShowSchedule(); }
   return (
     <Panel className="flex h-full min-h-0 w-full flex-col border-r">
-      <FirstVisitGuide onStart={() => { setSection("company"); setShowSetup(true); setEditor("company"); }} />
+      <FirstVisitGuide onStart={() => { onOpenSetup(); setSection("company"); setShowSetup(true); setEditor("company"); }} />
       <div className="setup-heading">
         <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">{completed===4?"Configurações":"Configure sua escala"}</h2><span className="text-xs text-primary" role="status">{completed}/4 concluídas</span></div>
         {completed===4&&<Button type="button" className="w-full" aria-expanded={expanded} onClick={()=>setShowSetup(!showSetup)}>{expanded?"Recolher configurações":"Editar configurações"}</Button>}
@@ -53,7 +54,7 @@ export function OperationalSidebar() {
               {step.done && <Check className="size-3 text-primary" aria-hidden="true" />}
             </button>
           </li>)}
-          <li><button className="setup-step setup-generate" onClick={() => {if(nextPending) setSection(nextPending.id);else useScheduleStore.getState().setViewMode("solver");}}><span className="setup-step-number">5</span><span className="setup-step-label">Revisar e gerar</span><ArrowRight className="size-4" /></button></li>
+          <li><button className="setup-step setup-generate" onClick={() => {if(nextPending) setSection(nextPending.id);else showSolver();}}><span className="setup-step-number">5</span><span className="setup-step-label">Revisar e gerar</span><ArrowRight className="size-4" /></button></li>
         </ol>
       </nav>
       <div className="setup-content min-h-0 flex-1 space-y-4 overflow-auto p-3">
@@ -148,7 +149,7 @@ export function OperationalSidebar() {
         </section>}
       </div>
         <div className="setup-continue shrink-0 p-3">
-          <Button className="w-full" disabled={!currentStep.done} onClick={() => {const next=steps[currentIndex+1];if(next) setSection(next.id);else if(nextPending) setSection(nextPending.id);else useScheduleStore.getState().setViewMode("solver");}}>{currentIndex < 3 ? "Continuar para " + steps[currentIndex+1].label : nextPending ? "Completar " + nextPending.label : "Revisar e gerar escala"}<ArrowRight className="size-4" /></Button>
+          <Button className="w-full" disabled={!currentStep.done} onClick={() => {const next=steps[currentIndex+1];if(next) setSection(next.id);else if(nextPending) setSection(nextPending.id);else showSolver();}}>{currentIndex < 3 ? "Continuar para " + steps[currentIndex+1].label : nextPending ? "Completar " + nextPending.label : "Revisar e gerar escala"}<ArrowRight className="size-4" /></Button>
           {!currentStep.done && <p className="mt-2 text-xs text-muted-foreground">Salve este cadastro para continuar.</p>}
         </div>
       </div>}

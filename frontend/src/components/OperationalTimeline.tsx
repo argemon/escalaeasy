@@ -1,4 +1,4 @@
-import { datePart, timePart } from "../lib/dateTime";
+import { datePart, timePart, displayClock } from "../lib/dateTime";
 import { planningDays } from "../lib/planningPeriod";
 import { outsideOperatingHours } from "../lib/coverageRules";
 import { Activity, Flame, Layers3 } from "lucide-react";
@@ -34,7 +34,7 @@ export function OperationalTimeline() {
               <p className="text-xs uppercase text-muted-foreground">Planejamento diário</p>
               <h2 className="text-xl font-semibold">Sua escala, de um jeito simples</h2>
             </div>
-            <div className="flex gap-2">
+            <div className="timeline-legend flex gap-2">
               <Badge><Layers3 className="mr-1 size-3" /> Turnos reais</Badge>
               <Badge><Activity className="mr-1 size-3" /> Sobreposição</Badge>
               <Badge><Flame className="mr-1 size-3" /> Turnos noturnos</Badge>
@@ -69,9 +69,9 @@ function TimelineRows({ onEmployeeClick,selectedDate,setSelectedDate }: { onEmpl
   const durationPercent = (from: number,to: number) => Math.max(1,percentAt(to)-percentAt(from));
 
   return (
-    <div className="min-w-[960px] rounded-md border border-border bg-card">
+    <div className="daily-schedule min-w-[960px] rounded-md border border-border bg-card">
       <label className="flex items-center gap-3 border-b border-border p-3 text-sm">Dia do planejamento<select data-planning-date className="rounded border border-border bg-background p-2" value={activeDate} onChange={e => setSelectedDate(e.target.value)}>{dates.map(date => <option key={date} value={date}>{date.split("-").reverse().join("/")}</option>)}</select>{dates.length === 0 && <span>Sem turnos cadastrados</span>}</label>
-      <div className="sticky top-0 z-10 grid grid-cols-[180px_1fr] border-b border-border bg-card">
+      <div className="timeline-hours sticky top-0 z-10 grid grid-cols-[180px_1fr] border-b border-border bg-card">
         <div className="border-r border-border px-3 py-2 text-xs font-semibold uppercase text-muted-foreground">Pessoa</div>
         <div className="relative h-10">
           {timelineHours.map((hour) => (
@@ -85,7 +85,7 @@ function TimelineRows({ onEmployeeClick,selectedDate,setSelectedDate }: { onEmpl
       {document.employees.map((employee) => {
         const assignments = assignmentForEmployee(document, employee.id).filter(a => datePart(a.start) === activeDate);
         return (
-          <div data-employee-row={employee.id} key={employee.id} className="grid min-h-20 grid-cols-[180px_1fr] border-b border-border last:border-b-0">
+          <div data-employee-row={employee.id} key={employee.id} className="timeline-person grid min-h-20 grid-cols-[180px_1fr] border-b border-border last:border-b-0">
             <button className="border-r border-border px-3 py-3 text-left hover:bg-muted" onClick={() => onEmployeeClick(employee.id)}>
               <p className="flex items-center gap-2 text-sm font-medium"><span>{employee.name}</span>
               {assignments.map(assignment => {
@@ -95,7 +95,7 @@ function TimelineRows({ onEmployeeClick,selectedDate,setSelectedDate }: { onEmpl
               </p>
               <p className="text-xs text-muted-foreground capitalize">{employee.role}</p>
             </button>
-            <div className="relative min-h-20 bg-[linear-gradient(90deg,hsl(var(--border))_1px,transparent_1px)] bg-[length:4.166%_100%]">
+            <div className="timeline-shifts relative min-h-20 bg-[linear-gradient(90deg,hsl(var(--border))_1px,transparent_1px)] bg-[length:4.166%_100%]">
               {!assignments.length&&<p className="p-4 text-xs text-muted-foreground">{restDayLabel(document,employee,activeDate)}</p>}
               {assignments.map((assignment) => {
                 const start = dateToTimelineHour(assignment.start);
@@ -107,7 +107,7 @@ function TimelineRows({ onEmployeeClick,selectedDate,setSelectedDate }: { onEmpl
                   <div
                     role="button" tabIndex={0} aria-label={"Editar turno de "+employee.name+" em "+activeDate} onClick={()=>useScheduleStore.getState().selectShift({id:assignment.id,employeeId:employee.id,date:activeDate})} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();useScheduleStore.getState().selectShift({id:assignment.id,employeeId:employee.id,date:activeDate});}}}
                     key={assignment.id}
-                    className={`absolute top-4 h-11 rounded-md border px-2 py-1 shadow-sm ${overnight ? "border-sky-400/60 bg-sky-500/25" : assignment.source === "solver" ? "border-emerald-400/60 bg-emerald-500/25" : "border-violet-400/60 bg-violet-500/25"}`}
+                    className={`timeline-shift absolute top-4 h-11 rounded-md border px-2 py-1 shadow-sm ${overnight ? "border-sky-400/60 bg-sky-500/25" : assignment.source === "solver" ? "border-primary/60 bg-primary/10" : "border-violet-400/60 bg-violet-500/25"}`}
                     style={{ left: `${percentAt(start)}%`, width: `${durationPercent(start, end)}%` }}
                     title={assignmentLabel(assignment) + (outsideOperatingHours(document.company,new Date(assignment.start).getDay(),timePart(assignment.start),timePart(assignment.end)) ? " · Fora do expediente" : "")}
                   >
@@ -117,7 +117,7 @@ function TimelineRows({ onEmployeeClick,selectedDate,setSelectedDate }: { onEmpl
                     </div>
                     {lunchStart !== undefined && lunchEnd !== undefined && (
                       <div
-                        className="absolute bottom-1 top-1 rounded bg-amber-400/80 text-center text-[10px] font-semibold leading-8 text-slate-950"
+                        className="timeline-pause absolute bottom-1 top-1 rounded bg-amber-400/80 text-center text-[10px] font-semibold leading-8 text-slate-950"
                         style={{
                           left: `${Math.max(0, 100 * (lunchStart - start) / (end - start))}%`,
                           width: `${100 * (lunchEnd - lunchStart) / (end - start)}%`
@@ -126,6 +126,7 @@ function TimelineRows({ onEmployeeClick,selectedDate,setSelectedDate }: { onEmpl
                         intervalo
                       </div>
                     )}
+                    {assignment.break && <span className="mobile-shift-pause">Intervalo {displayClock(assignment.break.start)}–{displayClock(assignment.break.end)}</span>}
                   </div>
                 );
               })}
@@ -190,6 +191,6 @@ function CoverageTable() {
   return <section className="space-y-4 rounded-xl border border-border bg-card p-5">
     <div><h3 className="text-xl font-semibold">Pessoas por horário</h3><p className="mt-1 text-sm text-muted-foreground">Pessoas em turnos cadastrados, descontando o intervalo. Períodos consecutivos com a mesma quantidade aparecem juntos.</p></div>
     <div className="flex flex-wrap gap-3"><label className="text-sm">Dia<select className="ml-2 rounded-lg border border-border bg-background p-2" value={activeDate} onChange={e => setDate(e.target.value)}>{dates.map(d => <option key={d} value={d}>{d.split("-").reverse().join("/")}</option>)}</select></label><label className="text-sm">Função<select className="ml-2 rounded-lg border border-border bg-background p-2" value={role} onChange={e => setRole(e.target.value)}><option value="">Todas</option>{roles.map(r => <option key={r}>{r}</option>)}</select></label></div>
-    {!rows.length ? <p className="text-sm text-muted-foreground">Nenhuma cobertura para este filtro. Configure as regras de cobertura na aba Cobertura.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-muted"><tr>{["Função","Horário","Escaladas","Necessárias","Situação"].map(t => <th key={t} className="p-3">{t}</th>)}</tr></thead><tbody>{rows.map((b,i) => <tr key={i} className="border-t border-border"><td className="p-3 font-medium">{b.role}</td><td className="p-3">{time(b.start)}–{time(b.end)}{datePart(b.end) !== datePart(b.start) && " (+1 dia)"}</td><td className="p-3">{b.assigned}</td><td className="p-3">{b.required}</td><td className={"p-3 font-medium " + (b.assigned >= b.required ? "text-emerald-600" : "text-red-600")}>{b.assigned >= b.required ? "Coberto" : "Faltam " + (b.required-b.assigned)}</td></tr>)}</tbody></table></div>}
+    {!rows.length ? <p className="text-sm text-muted-foreground">Nenhuma cobertura para este filtro. Configure as regras de cobertura na aba Cobertura.</p> : <div className="overflow-x-auto"><table className="mobile-record-table w-full min-w-[620px] text-left text-sm"><thead className="bg-muted"><tr>{["Função","Horário","Escaladas","Necessárias","Situação"].map(t => <th key={t} className="p-3">{t}</th>)}</tr></thead><tbody>{rows.map((b,i) => <tr key={i} className="border-t border-border"><td data-label="Função" className="p-3 font-medium">{b.role}</td><td data-label="Horário" className="p-3">{time(b.start)}–{time(b.end)}{datePart(b.end) !== datePart(b.start) && " (+1 dia)"}</td><td data-label="Escaladas" className="p-3">{b.assigned}</td><td data-label="Necessárias" className="p-3">{b.required}</td><td data-label="Situação" className={"p-3 font-medium " + (b.assigned >= b.required ? "text-emerald-600" : "text-red-600")}>{b.assigned >= b.required ? "Coberto" : "Faltam " + (b.required-b.assigned)}</td></tr>)}</tbody></table></div>}
   </section>;
 }

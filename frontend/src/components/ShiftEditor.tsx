@@ -36,7 +36,7 @@ function ShiftForm({initial}:{initial:ShiftAssignment}) {
     if(checked.analysis.conflicts.some(c=>c.severity==="error")){setPreview(checked);setAllow(false);return;}
     applyPlanningPreview(checked,false);
   }
-  return <div className="absolute inset-0 z-40 flex justify-end bg-black/40">
+  return <div className="fixed inset-0 z-40 flex justify-end bg-black/40">
     <aside ref={ref} role="dialog" aria-modal="true" aria-label={existing?"Editar turno":"Criar turno"} className="manual-shift-editor flex w-full max-w-lg flex-col overflow-auto bg-card text-foreground">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
         <h2 className="text-xl font-semibold">{existing?"Editar turno":"Novo turno"}</h2>
