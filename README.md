@@ -1,7 +1,5 @@
 # EscalaEasy
 
-Publicação com Hostinger VPS e Coolify: [guia de deploy](docs/deploy-coolify.md).
-
 <img src="docs/images/escalaeasy-logo.png" alt="EscalaEasy — Sua escala. Sem complicação." width="400" />
 
 **Sua escala. Sem complicação.**
