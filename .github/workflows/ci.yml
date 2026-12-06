@@ -1,6 +1,19 @@
 name: Validate
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: [production]
+  pull_request:
+permissions:
+  contents: read
 jobs:
+  automation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: node --test tools/coolify-deploy.test.mjs
   deployment:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -123,7 +136,7 @@ jobs:
           if-no-files-found: ignore
   backend:
     if: ${{ always() }}
-    needs: [domain-analysis, adapter, architecture-api, http-worker, parity-differential, deployment]
+    needs: [domain-analysis, adapter, architecture-api, http-worker, parity-differential, deployment, automation]
     runs-on: ubuntu-24.04
     steps:
       - name: Backend validation gate
@@ -134,3 +147,47 @@ jobs:
           test "${{ needs['http-worker'].result }}" = success
           test "${{ needs['parity-differential'].result }}" = success
           test "${{ needs['deployment'].result }}" = success
+          test "${{ needs['automation'].result }}" = success
+  production:
+    name: Request production deploy after CI
+    needs: [frontend, backend]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AUTO_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: coolify-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Check deploy settings before publishing the production branch
+        env:
+          COOLIFY_DEPLOY_WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          node --input-type=module -e "import {deploymentUrl} from './tools/coolify-deploy.mjs'; deploymentUrl(process.env.COOLIFY_DEPLOY_WEBHOOK); if(!process.env.COOLIFY_TOKEN?.trim()) throw Error('Configure COOLIFY_TOKEN nos secrets do GitHub.');"
+      - name: Publish only the current validated main revision
+        id: release
+        env:
+          VALIDATED_SHA: ${{ github.sha }}
+        run: |
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$latest" != "$VALIDATED_SHA" ]; then
+            echo 'A newer main revision exists; this run will not deploy.'
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git push origin "$VALIDATED_SHA:refs/heads/production"
+          echo 'current=true' >> "$GITHUB_OUTPUT"
+      - name: Request authenticated Coolify deployment
+        if: steps.release.outputs.current == 'true'
+        env:
+          COOLIFY_DEPLOY_WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: node tools/coolify-deploy.mjs
